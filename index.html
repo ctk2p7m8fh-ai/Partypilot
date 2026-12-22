@@ -206,7 +206,8 @@ function fly(dir){
   setTimeout(render,220);
 }
 function openDetail(e){
-  const PORTAL=/hppy\.events|regioactive|eventim|allevents|eventfinder|mvp\.de|eventbrite|rausgegangen|meinestadt|sol\.de/;const d=dist(e),ls=[e.ticketlink&&["Tickets",e.ticketlink,1],e.homepage&&["Veranstalter",e.homepage],e.quelle&&e.quelle!==e.homepage&&!PORTAL.test(e.quelle)&&[/wittich/.test(e.quelle)?"Quelle: Amtsblatt":/saarbruecken\.de/.test(e.quelle)?"Quelle: Stadt Saarbrücken":"Quelle",e.quelle],
+  const PORTAL=/hppy\.events|regioactive|eventim|allevents|eventfinder|mvp\.de|eventbrite|rausgegangen|meinestadt|sol\.de/;const d=dist(e),ls=[e.ticketlink&&["Tickets",e.ticketlink,1],e.homepage&&["Veranstalter",e.homepage],e.quelle&&/^https?:/.test(e.quelle)&&e.quelle!==e.homepage&&!PORTAL.test(e.quelle)&&[/wittich/.test(e.quelle)?"Quelle: Amtsblatt":/saarbruecken\.de/.test(e.quelle)?"Quelle: Stadt Saarbrücken":"Quelle",e.quelle],
+    !e.ticketlink&&!e.homepage&&!(e.quelle&&/^https?:/.test(e.quelle)&&!PORTAL.test(e.quelle))&&["Im Web suchen",`https://www.google.com/search?q=${encodeURIComponent([e.titel,e.location,e.ort,new Date(e.datum+"T12:00").toLocaleDateString("de-DE")].filter(Boolean).join(" "))}`],
     ["Route",`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([e.location,e.adresse,e.ort].filter(Boolean).join(", "))}`]].filter(Boolean);
   const rows=[["Datum",new Date(e.datum+"T12:00").toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})],["Einlass",e.einlass],["Beginn",e.beginn],["Zeit",e.zeit_text],["Ende",e.ende],["Ort",[e.location,e.adresse||e.ort].filter(Boolean).join(", ")],
     ["Entfernung",d!==null?`ca. ${Math.round(d)} km von ${st.place}`:null],["Region",e.region],["Mit",e.acts?.join(", ")],["Eintritt",price(e)],["Alter",e.altersfreigabe],["Status",e.status]].filter(r=>r[1]);
