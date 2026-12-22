@@ -328,4 +328,10 @@ fetch("events.json").then(r=>r.json()).then(d=>{D=d;ev=d.events;orte=d.orte;
   if(location.hash==="#gaschurn"||(!location.hash.startsWith("#e=")&&!store.get("seenGaschurn",false))){showGaschurn();store.set("seenGaschurn",true)}
   if(!fromHash())render()}).catch(()=>{$("stage").innerHTML='<div class="empty"><b>Daten konnten nicht geladen werden.</b></div>'});
 }
+
+// iOS-Homebildschirm-App: externe Links in Safari öffnen statt im festhängenden In-App-Fenster
+(function(){const sa=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+if(!sa||!ios)return;document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");if(!a)return;const u=a.href;if(!/^https?:/.test(u)||u.startsWith(location.origin))return;
+e.preventDefault();let left=false;const h=()=>{left=true};document.addEventListener("visibilitychange",h,{once:true});location.href="x-safari-"+u;
+setTimeout(()=>{document.removeEventListener("visibilitychange",h);if(!left&&!document.hidden)window.open(u,"_blank","noopener")},700)},true)})();
 </script></body></html>
