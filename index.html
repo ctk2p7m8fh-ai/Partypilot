@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Partypilot Saarland</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Partypilot"><meta name="theme-color" content="#120c1c">
+<meta property="og:title" content="Partypilot – Was geht ab im Saarland?"><meta property="og:description" content="Alle Events im Saarland zum Swipen: Partys, Konzerte, Theater, Feste, Sport.">
+<meta name="description" content="Event-App zum Swipen fürs Saarland, dazu Silvester in Gaschurn: Veranstaltungen nach Datum, Kategorie und Umkreis um den eigenen Standort filtern, wegwischen oder merken, antippen für Details mit Eintritt, Quelle und Links.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120c1c;--ink:#f6f1fd;--mut:#b6abc8;--card:#1f1631;--line:#ffffff1f;--acc:#ff3d7f;--ok:#2ecc8f;--band:#2a1550;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.02em;flex:1}.logo b{color:var(--acc)}
+.pill{min-height:40px;border:1px solid var(--line);background:#ffffff0d;border-radius:20px;padding:0 14px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.row{display:flex;gap:8px;overflow-x:auto;padding:6px 14px;scrollbar-width:none}.row::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:36px;padding:0 13px;border-radius:18px;border:1px solid var(--line);background:transparent;font-size:14px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.date[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.info{padding:2px 16px 0;color:var(--mut);font-size:13px}
+.stage{position:relative;flex:1;margin:8px 14px 0;min-height:0}
+.card{position:absolute;inset:0;border-radius:20px;overflow:hidden;background:var(--card);box-shadow:0 10px 30px #0008;touch-action:none;user-select:none;will-change:transform}
+.card.back{transform:scale(.95) translateY(10px);opacity:.7}
+.card .ph{position:absolute;inset:0}
+.ph .blur{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(22px) brightness(.55)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ph.plakat img{object-fit:contain}
+.shade{position:absolute;inset:0;background:linear-gradient(to bottom,#0004,#0000 25%)}
+.lab{position:absolute;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px;background:#000a;color:#fff}
+.tag.sold{background:#ef6c00}.tag.off{background:#c62828}.tag.free{background:var(--ok);color:#06281b}
+.txt{position:absolute;left:0;right:0;bottom:0;padding:16px 18px 18px;color:#fff}
+.txt .when{color:var(--acc);font-weight:800;font-size:15px}
+.txt h2{margin:2px 0 6px;font-size:clamp(22px,6vw,28px);line-height:1.1;font-weight:800;text-wrap:balance}
+.txt p{margin:2px 0;font-size:15px;color:#e9e2f5}
+.lab{right:84px}
+.cal{position:absolute;z-index:1;top:12px;right:12px;width:62px;padding:6px 0 7px;border-radius:14px;background:#fff;color:#120c1c;text-align:center;line-height:1.05;box-shadow:0 4px 14px #0007}
+.cal small{display:block;font-size:13px;font-weight:600}.cal b{display:block;font-size:28px;font-weight:800;color:#d81b5c}
+.card .txt{text-shadow:0 1px 3px #000a}.card .txt .free{text-shadow:none}
+.card .txt h2{font-size:clamp(25px,7.4vw,34px);line-height:1.05;margin:0 0 6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .txt .acts2{color:#ffb3cb;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .txt .loc{font-weight:600;color:#fff}
+.card .txt .inf{font-size:14px;color:#ddd3ee;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .txt{background:linear-gradient(#0000,#0009 60px,#000b);padding-top:56px}
+@media(max-height:660px){.card .txt{padding-top:36px;padding-bottom:10px}.card .txt h2{font-size:23px;-webkit-line-clamp:2}.card .txt .inf,.card .txt .acts2{-webkit-line-clamp:1}.card .sym{display:none}}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.facts span{background:#ffffff24;border-radius:10px;padding:5px 11px 6px;font-size:15px;font-weight:600;line-height:1.2;max-width:100%}
+.facts small{display:block;font-size:12px;font-weight:400;color:#ddd3ee}
+.facts .free{background:var(--ok);color:#06281b}.facts .free small{color:#06281b}
+.sym{font-size:11px;color:#ffffffa0;margin-top:8px}
+.stamp{position:absolute;top:96px;font-size:30px;font-weight:800;border:4px solid;border-radius:10px;padding:2px 12px;opacity:0;transform:rotate(-14deg)}
+.stamp.like{left:22px;color:var(--ok)}.stamp.nope{right:22px;color:#ff5252;transform:rotate(14deg)}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--mut);gap:12px}
+.empty b{color:var(--ink);font-size:20px}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--acc);color:#fff;font-weight:700}
+.btn.sec{background:#ffffff14;color:var(--ink)}
+.acts{display:flex;justify-content:center;align-items:center;gap:18px;padding:14px 0 calc(10px + env(safe-area-inset-bottom))}
+.rb{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:#ffffff0d;font-size:24px;display:grid;place-items:center}
+.rb.big{width:66px;height:66px;font-size:30px}
+.rb.no{color:#ff5252}.rb.yes{color:var(--acc)}.rb.i{color:#7cc4ff;font-weight:800;font-family:Georgia,serif}
+.rb:disabled{opacity:.35}
+.tabs{display:flex;border-top:1px solid var(--line)}
+.tabs button{flex:1;min-height:48px;background:none;border:0;color:var(--mut);font-weight:600;font-size:14px}
+.tabs button[aria-pressed=true]{color:var(--ink)}
+.list{flex:1;overflow-y:auto;padding:8px 14px 20px;display:none}
+.li{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:8px;margin-bottom:8px;width:100%;border:0;text-align:left}
+.li img{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none}
+.li small{color:var(--mut);display:block}
+.sheet{position:fixed;inset:0;z-index:10;display:none;background:#000a;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.panel{position:relative;background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.panel .hero{position:relative;height:280px;overflow:hidden}
+.panel .body{padding:16px 18px}
+.panel h3{margin:0 0 4px;font-size:24px;line-height:1.15}
+.close{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:#000b;color:#fff;font-size:20px;z-index:3}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0}
+dt{color:var(--mut);font-size:14px}dd{margin:0;font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:20px;background:#ffffff12;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
+.links a.pri{background:var(--acc);color:#fff}
+.cr{font-size:12px;color:var(--mut)}
+.set{padding:20px 18px}
+.set h3{margin:0 0 14px}
+.set label{display:block;font-weight:600;margin:18px 0 8px}
+.set select{width:100%;min-height:44px;border-radius:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:0 12px;font:inherit}
+.rad{display:flex;flex-wrap:wrap;gap:8px}
+.msg{color:var(--mut);font-size:14px;margin-top:8px;min-height:20px}
+.share .pv{display:block;width:min(64vw,300px);aspect-ratio:9/16;margin:6px auto 14px;border-radius:16px;box-shadow:0 10px 30px #000a;background:#000}
+.share .sb{display:grid;gap:10px;padding:0 18px}
+.share .sb .btn{width:100%}
+.btn.wa{background:#25d366;color:#06281b}
+.dabei{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
+.dabei .btn{flex:1;min-width:150px}
+.btn.on{background:var(--ok);color:#06281b}
+.ok{font-size:13px;color:var(--ok);text-align:center;min-height:18px;margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){.card{transition:none!important}}
+</style></head><body>
+<div class="top"><div class="logo">Party<b>pilot</b></div><button class="pill" id="locBtn">📍 …</button></div>
+<div class="row" id="dates"></div>
+<div class="row" id="cats"></div>
+<div class="info" id="info"></div>
+<div class="stage" id="stage"></div>
+<div class="acts" id="acts">
+ <button class="rb" id="undo" aria-label="Zurück">↺</button>
+ <button class="rb big no" id="no" aria-label="Weg">✕</button>
+ <button class="rb i" id="det" aria-label="Details">i</button>
+ <button class="rb big yes" id="yes" aria-label="Merken">♥</button>
+</div>
+<div class="list" id="fav"></div>
+<div class="tabs"><button id="tSwipe" aria-pressed="true">Entdecken</button><button id="tFav" aria-pressed="false">Gemerkt</button></div>
+
+<div class="sheet" id="detail"><div class="panel" id="dPanel"></div></div>
+<div class="sheet share" id="share"><div class="panel" style="padding-top:18px"><button class="close" id="sClose" aria-label="Schließen">✕</button><h3 style="text-align:center;margin:4px 0 2px">Zeig, dass du dabei bist</h3><p class="cr" style="text-align:center;margin:0 18px 6px">Teile das Bild in deiner Instagram-, WhatsApp- oder Facebook-Story.</p><canvas class="pv" id="pv" width="1080" height="1920"></canvas><div class="sb"><button class="btn" id="sShare">📲 Bild teilen</button><a class="btn wa" id="sWa" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">💬 Freunde per WhatsApp einladen</a><button class="btn sec" id="sCopy">🔗 Link zum Event kopieren</button><p class="ok" id="sMsg"></p></div></div></div>
+<div class="sheet" id="settings"><div class="panel set">
+ <h3>Wo bist du?</h3>
+ <button class="btn" id="gps">📍 Meinen Standort verwenden</button>
+ <div class="msg" id="gpsMsg"></div>
+ <label for="ort">oder Ort wählen</label><select id="ort"></select>
+ <label>Umkreis</label><div class="rad" id="rad"></div>
+ <p class="cr" style="margin-top:18px">Entfernung wird bis zur Ortsmitte des Veranstaltungsorts gerechnet.</p><p class="cr"><a href="impressum.html" style="color:var(--mut)">Impressum &amp; Datenschutz</a></p>
+ <button class="btn sec" id="setOk" style="margin-top:8px;width:100%">Fertig</button>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const RADII=[10,20,30,40,50,100,150];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem("pp_"+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("pp_"+k,JSON.stringify(v))}catch{}}};
+let D,ev=[],orte=[];
+let st=Object.assign({lat:49.2335,lng:6.9967,place:"Saarbrücken",radius:30,date:null,cats:[]},store.get("st",{}));
+let fav=new Set(store.get("fav",[])),gone=[],deck=[],tab="swipe";
+const save=()=>{store.set("st",st);store.set("fav",[...fav])};
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const dist=e=>e.geo_lat?km(st.lat,st.lng,e.geo_lat,e.geo_lng):null;
+const wd=d=>new Date(d+"T12:00").toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"numeric"});
+const today=new Date().toISOString().slice(0,10);
+const when=e=>e.zeit_text||[e.beginn,e.einlass&&"Einlass "+e.einlass].filter(Boolean).join(" · ")||"Uhrzeit offen";
+const price=e=>e.eintritt===false?"Eintritt frei":e.eintritt===true?(e.preis_text&&e.preis_text!=="Preis unbekannt"?e.preis_text:"Eintritt, Preis unbekannt"):"Eintritt unbekannt";
+const bildLab={plakat:"Veranstalterbild",venue:"Foto vom Ort",stock:"Symbolbild",symbol:"Symbolbild"};
+const photo=e=>`<div class="ph ${e.bild_typ==="plakat"?"plakat":""}">${e.bild_typ==="plakat"?`<div class="blur" style="background-image:url('${esc(e.bild_url)}')"></div>`:""}<img src="${esc(e.bild_url)}" alt="" draggable="false"></div>`;
+
+// Hat der Ort am gewählten Tag nichts, zum ersten Tag mit Events im Umkreis springen
+function toDay(){
+  const days=[...new Set(ev.filter(e=>(dist(e)??0)<=st.radius).map(e=>e.datum))].sort();
+  if(days.length&&!days.includes(st.date))st.date=days.find(d=>d>=today)??days[0];
+}
+function showGaschurn(){
+  const o=orte.find(x=>x.name==="Gaschurn");if(!o)return;
+  Object.assign(st,{lat:o.lat,lng:o.lng,place:o.name,radius:10,date:"2026-12-31",cats:[]});save();
+}
+function build(){
+  deck=ev.filter(e=>e.datum===st.date&&(!st.cats.length||st.cats.includes(e.kategorie))&&!gone.some(g=>g.id===e.id)&&!fav.has(e.id))
+    .map(e=>({e,d:dist(e)})).filter(x=>x.d===null||x.d<=st.radius)
+    .sort((a,b)=>(a.e.prio||"9").localeCompare(b.e.prio||"9")||(a.e.beginn||"99").localeCompare(b.e.beginn||"99")||a.d-b.d);
+}
+function chips(){
+  const days=[...new Set(ev.map(e=>e.datum))].sort();
+  $("dates").innerHTML=days.map(d=>`<button class="chip date" data-d="${d}" aria-pressed="${d===st.date}">${d===today?"Heute":wd(d)}</button>`).join("");
+  const sel=$("dates").querySelector('[aria-pressed=true]');if(sel)$("dates").scrollLeft=sel.offsetLeft-$("dates").offsetLeft-14;
+  const inR=ev.filter(e=>e.datum===st.date&&(dist(e)??0)<=st.radius);
+  $("cats").innerHTML=`<button class="chip" data-c="" aria-pressed="${!st.cats.length}">Alle ${inR.length}</button>`+
+    D.kategorien.map(c=>[c,inR.filter(e=>e.kategorie===c).length]).filter(x=>x[1]).map(([c,n])=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${st.cats.includes(c)}">${esc(c)} ${n}</button>`).join("");
+  $("locBtn").textContent=`📍 ${st.place} · ${st.radius} km`;
+}
+function render(){
+  build();chips();
+  const s=$("stage");
+  $("info").textContent=deck.length?`${deck.length} Events im Umkreis von ${st.radius} km`:"";
+  if(!deck.length){s.innerHTML=`<div class="empty"><b>Nichts mehr da</b>Vergrößere den Umkreis, wähle andere Kategorien oder einen anderen Tag.<button class="btn" id="wider">Umkreis ändern</button>${gone.length?'<button class="btn sec" id="again">Weggewischte wieder zeigen</button>':""}</div>`;
+    $("wider").onclick=openSet;if($("again"))$("again").onclick=()=>{gone=[];render()};}
+  else{s.innerHTML=deck.slice(0,2).reverse().map((x,i,a)=>cardHtml(x,i===a.length-1)).join("");bind(s.lastElementChild)}
+  ["no","yes","det"].forEach(id=>$(id).disabled=!deck.length);$("undo").disabled=!gone.length;
+}
+function cardHtml({e,d},top){
+  const dt=new Date(e.datum+"T12:00"),p=price(e),sold=e.status==="ausverkauft",off=e.status==="abgesagt";
+  const tags=[`<span class="tag">${esc(e.unterkategorie||e.kategorie)}</span>`,sold?'<span class="tag sold">Ausverkauft</span>':"",off?'<span class="tag off">Abgesagt</span>':""].join("");
+  const facts=[["Zeit",when(e)],["Eintritt",/unbekannt/.test(p)||(p==="Eintritt frei"&&/Food/.test(e.kategorie))?"":p.length>26?p.split(/[,;(]\s/)[0].trim():p],["Entfernung",d!==null?(d<1?"unter 1 km":Math.round(d)+" km"):""]].filter(f=>f[1]);
+  const acts=(e.acts||[]).join(", "),info=e.kurzbeschreibung||(e.veranstalter&&e.veranstalter!==e.location?"Veranstalter: "+e.veranstalter:"");
+  return `<div class="card${top?"":" back"}" data-id="${esc(e.id)}">${photo(e)}<div class="shade"></div><div class="lab">${tags}</div>
+  <div class="cal" aria-label="${esc(wd(e.datum))}"><small>${dt.toLocaleDateString("de-DE",{weekday:"short"})}</small><b>${dt.getDate()}</b><small>${dt.toLocaleDateString("de-DE",{month:"short"})}</small></div>
+  <div class="stamp like">MERKEN</div><div class="stamp nope">WEG</div>
+  <div class="txt"><h2>${esc(e.titel)}</h2>${acts?`<p class="acts2">mit ${esc(acts)}</p>`:""}
+  <p class="loc">${esc(e.location||"")}${!e.location||e.location.includes(e.ort)?(e.location?"":esc(e.ort)):", "+esc(e.ort)}</p>
+  ${info?`<p class="inf">${esc(info)}</p>`:""}
+  <div class="facts">${facts.map(([k,v])=>`<span class="${v==="Eintritt frei"?"free":""}"><small>${k}</small>${esc(k==="Eintritt"&&v==="Eintritt frei"?"frei":v)}</span>`).join("")}</div>
+  ${bildLab[e.bild_typ]==="Symbolbild"?'<div class="sym">Symbolbild</div>':""}</div></div>`;
+}
+function bind(c){
+  let x0=0,y0=0,dx=0,dy=0,down=false,moved=false;
+  const like=c.querySelector(".like"),nope=c.querySelector(".nope");
+  c.addEventListener("pointerdown",ev=>{down=true;moved=false;x0=ev.clientX;y0=ev.clientY;dx=dy=0;c.setPointerCapture(ev.pointerId);c.style.transition="none"});
+  c.addEventListener("pointermove",ev=>{if(!down)return;dx=ev.clientX-x0;dy=ev.clientY-y0;if(Math.abs(dx)+Math.abs(dy)>8)moved=true;
+    c.style.transform=`translate(${dx}px,${dy*.3}px) rotate(${dx/18}deg)`;like.style.opacity=Math.max(0,dx/100);nope.style.opacity=Math.max(0,-dx/100)});
+  const up=()=>{if(!down)return;down=false;
+    if(!moved){c.style.transform="";openDetail(deck[0].e);return}
+    if(Math.abs(dx)>100)fly(dx>0?1:-1);else{c.style.transition="transform .25s";c.style.transform="";like.style.opacity=nope.style.opacity=0}};
+  c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up);
+}
+function fly(dir){
+  if(!deck.length)return;const c=$("stage").lastElementChild,e=deck[0].e;
+  c.style.transition="transform .3s ease-in";c.style.transform=`translate(${dir*innerWidth}px,40px) rotate(${dir*25}deg)`;
+  if(dir>0){fav.add(e.id)}gone.push({id:e.id,fav:dir>0});save();
+  setTimeout(render,220);
+}
+function openDetail(e){
+  const PORTAL=/hppy\.events|regioactive|eventim|allevents|eventfinder|mvp\.de|eventbrite|rausgegangen|meinestadt|sol\.de/;const d=dist(e),ls=[e.ticketlink&&["Tickets",e.ticketlink,1],e.homepage&&["Veranstalter",e.homepage],e.quelle&&e.quelle!==e.homepage&&!PORTAL.test(e.quelle)&&[/wittich/.test(e.quelle)?"Quelle: Amtsblatt":/saarbruecken\.de/.test(e.quelle)?"Quelle: Stadt Saarbrücken":"Quelle",e.quelle],
+    ["Route",`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([e.location,e.adresse,e.ort].filter(Boolean).join(", "))}`]].filter(Boolean);
+  const rows=[["Datum",new Date(e.datum+"T12:00").toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})],["Einlass",e.einlass],["Beginn",e.beginn],["Zeit",e.zeit_text],["Ende",e.ende],["Ort",[e.location,e.adresse||e.ort].filter(Boolean).join(", ")],
+    ["Entfernung",d!==null?`ca. ${Math.round(d)} km von ${st.place}`:null],["Region",e.region],["Mit",e.acts?.join(", ")],["Eintritt",price(e)],["Alter",e.altersfreigabe],["Status",e.status]].filter(r=>r[1]);
+  $("dPanel").innerHTML=`<button class="close" id="dClose" aria-label="Schließen">✕</button><div class="hero">${photo(e)}</div><div class="body">
+   <div class="when" style="color:var(--acc);font-weight:800">${esc(e.kategorie)}${e.unterkategorie?" · "+esc(e.unterkategorie):""}</div><h3>${esc(e.titel)}</h3>
+   ${e.kurzbeschreibung?`<p>${esc(e.kurzbeschreibung)}</p>`:""}
+   <dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+   ${e.veranstalter?`<p class="cr">Veranstalter: ${esc(e.veranstalter)}</p>`:""}<div class="links">${ls.map(([n,u,p])=>`<a ${p?'class="pri"':""} href="${esc(u)}" target="_blank" rel="noopener">${n} ↗</a>`).join("")}</div>
+   <div class="dabei"><button class="btn ${dabei.has(e.id)?"on":""}" id="dIn">${dabei.has(e.id)?"✓ Du bist dabei · teilen":"🙌 Ich bin dabei"}</button><button class="btn sec" id="dFav">${fav.has(e.id)?"Nicht mehr merken":"♥ Merken"}</button></div>
+   <p class="cr">Bild (${bildLab[e.bild_typ]||""}): ${esc(e.bild_quelle)} · ${esc(e.bild_rechte)}</p></div>`;
+  $("detail").classList.add("on");$("dPanel").scrollTop=0;
+  $("dClose").onclick=closeDetail;
+  $("dIn").onclick=()=>{openShare(e);$("dIn").className="btn on";$("dIn").textContent="✓ Du bist dabei · teilen"};
+  $("dFav").onclick=()=>{fav.has(e.id)?fav.delete(e.id):fav.add(e.id);save();closeDetail();tab==="fav"?drawFav():render()};
+}
+
+// ---- „Ich bin dabei“: Story-Bild, Teilen, Link pro Event ----
+const APP_URL=location.origin+location.pathname;
+let DL=null;setTimeout(()=>{try{window.claude?.use?.("downloads").then(n=>DL=n).catch(()=>{})}catch{}},0);
+let dabei=new Set(store.get("dabei",[]));
+const evLink=e=>APP_URL+"#e="+encodeURIComponent(e.id);
+const wrap=(c,t,max,lines)=>{const w=t.split(/\s+/),out=[];let l="";for(const x of w){const tt=l?l+" "+x:x;if(c.measureText(tt).width>max&&l){out.push(l);l=x}else l=tt}if(l)out.push(l);
+  if(out.length>lines){out.length=lines;let z=out[lines-1];while(c.measureText(z+"…").width>max&&z.length)z=z.slice(0,-1);out[lines-1]=z+"…"}return out};
+const loadImg=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+async function story(e){
+  const c=$("pv"),x=c.getContext("2d"),W=1080,H=1920;await (document.fonts?.ready||Promise.resolve());
+  const F=(w,s)=>`${w} ${s}px Archivo, system-ui, sans-serif`;
+  x.fillStyle="#120c1c";x.fillRect(0,0,W,H);
+  const im=await loadImg(e.bild_url);
+  if(im){const r=Math.max(W/im.width,1350/im.height),w=im.width*r,h=im.height*r;
+    if(e.bild_typ==="plakat"){x.save();x.filter="blur(30px) brightness(.5)";x.drawImage(im,(W-w)/2,(1350-h)/2,w,h);x.restore();const r2=Math.min(W/im.width,1350/im.height);x.drawImage(im,(W-im.width*r2)/2,(1350-im.height*r2)/2,im.width*r2,im.height*r2)}
+    else x.drawImage(im,(W-w)/2,(1350-h)/2,w,h)}
+  let g=x.createLinearGradient(0,700,0,1500);g.addColorStop(0,"#120c1c00");g.addColorStop(.55,"#120c1ccc");g.addColorStop(1,"#120c1c");x.fillStyle=g;x.fillRect(0,600,W,H-600);
+  g=x.createLinearGradient(0,0,0,260);g.addColorStop(0,"#000a");g.addColorStop(1,"#0000");x.fillStyle=g;x.fillRect(0,0,W,260);
+  x.textBaseline="alphabetic";x.fillStyle="#fff";x.font=F(800,64);x.fillText("Party",70,130);const pw=x.measureText("Party").width;x.fillStyle="#ff3d7f";x.fillText("pilot",70+pw,130);
+  // Kalenderblatt
+  const dt=new Date(e.datum+"T12:00");x.fillStyle="#fff";x.beginPath();x.roundRect(W-250,70,180,200,30);x.fill();
+  x.fillStyle="#120c1c";x.textAlign="center";x.font=F(600,36);x.fillText(dt.toLocaleDateString("de-DE",{weekday:"short"}),W-160,122);
+  x.fillStyle="#d81b5c";x.font=F(800,92);x.fillText(dt.getDate(),W-160,212);x.fillStyle="#120c1c";x.font=F(600,34);x.fillText(dt.toLocaleDateString("de-DE",{month:"short"}),W-160,254);x.textAlign="left";
+  // Textblock von unten aufbauen, damit nichts in die Fußzeile läuft
+  const acts=(e.acts||[]).join(", "),p=price(e);
+  const info=[dt.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})+(e.beginn?" · "+e.beginn+" Uhr":""),[e.location,e.ort].filter(Boolean).filter((v,i,a)=>i===0||!a[0].includes(v)).join(", ")];
+  if(!/unbekannt/.test(p))info.push(p==="Eintritt frei"?"Eintritt frei":"Eintritt: "+p);
+  let ts=92;x.font=F(800,ts);let tl=wrap(x,e.titel,W-140,3);if(tl.length>2){ts=78;x.font=F(800,ts);tl=wrap(x,e.titel,W-140,3)}
+  x.font=F(600,46);const al=acts?wrap(x,"mit "+acts,W-140,2):[];
+  x.font=F(600,50);const il=info.flatMap(t=>wrap(x,t,W-140,2));
+  const hgt=tl.length*(ts+8)+(al.length?al.length*58+10:0)+12+il.length*64;
+  let y=H-240-hgt+ts;
+  x.save();x.translate(70,y-ts-60);x.rotate(-.06);x.fillStyle="#ff3d7f";x.beginPath();x.roundRect(0,-92,560,120,24);x.fill();x.fillStyle="#fff";x.font=F(800,76);x.fillText("Ich bin dabei!",30,0);x.restore();
+  x.fillStyle="#fff";x.font=F(800,ts);for(const l of tl){x.fillText(l,70,y);y+=ts+8}
+  if(al.length){y+=2;x.fillStyle="#ffb3cb";x.font=F(600,46);for(const l of al){x.fillText(l,70,y);y+=58}y+=8}
+  y+=12;x.fillStyle="#e9e2f5";x.font=F(600,50);for(const l of il){x.fillText(l,70,y);y+=64}
+  x.fillStyle="#ffffff26";x.fillRect(70,H-190,W-140,2);x.fillStyle="#b6abc8";x.font=F(600,40);x.fillText("Was geht ab im Saarland? Alle Events in der App",70,H-120);
+  if(e.bild_typ!=="plakat"){x.font=F(400,26);x.fillStyle="#ffffff80";x.fillText("Symbolbild · "+(e.bild_quelle||""),70,H-70)}
+  return new Promise(r=>c.toBlob(r,"image/png"));
+}
+async function openShare(e){
+  dabei.add(e.id);store.set("dabei",[...dabei]);if(!fav.has(e.id)){fav.add(e.id);save()}
+  $("sMsg").textContent="";$("share").classList.add("on");
+  const txt=`Ich bin dabei: ${e.titel}, ${wd(e.datum)}${e.beginn?" um "+e.beginn:""} in ${e.ort}. Kommst du mit? `;
+  $("sWa").href="https://wa.me/?text="+encodeURIComponent(txt+evLink(e));
+  const blob=await story(e);const file=new File([blob],"partypilot-dabei.png",{type:"image/png"});
+  $("sShare").onclick=async()=>{
+    try{if(!DL&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt+evLink(e)});return}}catch(err){if(err.name==="AbortError")return}
+    const dl=DL;
+    if(dl){try{await dl.save({filename:"partypilot-dabei.png",data:blob});$("sMsg").textContent="Fertig. In Instagram: Story → Bild aus der Galerie wählen.";return}
+      catch(err){if(err&&err.code==="declined")return}}
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt+evLink(e)});return}}catch(err){if(err.name==="AbortError")return}
+    $("sMsg").textContent="Teilen klappt hier nicht. Tipp: Bild oben lange drücken und sichern.";};
+  $("sCopy").onclick=async()=>{try{await navigator.clipboard.writeText(evLink(e));$("sMsg").textContent="Link kopiert."}catch{$("sMsg").textContent=evLink(e)}};
+}
+$("sClose").onclick=()=>$("share").classList.remove("on");
+$("share").onclick=e=>{if(e.target.id==="share")$("share").classList.remove("on")};
+// Direktlink #e=<id> öffnet das Event (Landeseite)
+function fromHash(){const m=location.hash.match(/^#e=(.+)$/);if(!m)return false;const e=ev.find(x=>x.id===decodeURIComponent(m[1]));if(!e)return false;
+  st.date=e.datum;const o=orte.find(x=>x.name===e.ort);save();render();openDetail(e);return true}
+addEventListener("hashchange",fromHash);
+const closeDetail=()=>$("detail").classList.remove("on");
+$("detail").onclick=e=>{if(e.target.id==="detail")closeDetail()};
+function drawFav(){
+  const f=ev.filter(e=>fav.has(e.id)).sort((a,b)=>(a.datum+(a.beginn||"99")).localeCompare(b.datum+(b.beginn||"99")));
+  $("fav").innerHTML=f.length?f.map(e=>`<button class="li" data-id="${esc(e.id)}"><img src="${esc(e.bild_url)}" alt=""><span><b>${dabei.has(e.id)?"🙌 ":""}${esc(e.titel)}</b><small>${esc(wd(e.datum))} · ${esc(when(e))} · ${esc(e.ort)}</small></span></button>`).join(""):
+   `<div class="empty" style="position:static;height:60vh"><b>Noch nichts gemerkt</b>Wisch beim Entdecken nach rechts oder tipp auf ♥.</div>`;
+}
+$("fav").onclick=e=>{const b=e.target.closest(".li");if(b)openDetail(ev.find(x=>x.id===b.dataset.id))};
+function setTab(t){tab=t;$("tSwipe").setAttribute("aria-pressed",t==="swipe");$("tFav").setAttribute("aria-pressed",t==="fav");
+  for(const id of["dates","cats","info","stage"])$(id).style.display=t==="swipe"?"":"none";$("acts").style.display=t==="swipe"?"flex":"none";$("fav").style.display=t==="fav"?"block":"none";
+  t==="fav"?drawFav():render()}
+$("tSwipe").onclick=()=>setTab("swipe");$("tFav").onclick=()=>setTab("fav");
+$("no").onclick=()=>fly(-1);$("yes").onclick=()=>fly(1);$("det").onclick=()=>deck.length&&openDetail(deck[0].e);
+$("undo").onclick=()=>{const g=gone.pop();if(g){if(g.fav)fav.delete(g.id);save();render()}};
+$("dates").onclick=e=>{const b=e.target.closest("button");if(b){st.date=b.dataset.d;gone=[];save();render()}};
+$("cats").onclick=e=>{const b=e.target.closest("button");if(!b)return;const c=b.dataset.c;
+  st.cats=!c?[]:st.cats.includes(c)?st.cats.filter(x=>x!==c):[...st.cats,c];save();render()};
+addEventListener("keydown",e=>{if($("detail").classList.contains("on")||$("settings").classList.contains("on")||$("share").classList.contains("on")){if(e.key==="Escape"){closeDetail();$("settings").classList.remove("on");$("share").classList.remove("on")}return}
+  if(tab!=="swipe")return;if(e.key==="ArrowLeft")fly(-1);if(e.key==="ArrowRight")fly(1);if(e.key==="ArrowUp"&&deck.length)openDetail(deck[0].e)});
+function openSet(){
+  $("ort").innerHTML=(st.place==="Mein Standort"?'<option value="">Mein Standort</option>':"")+orte.map(o=>`<option ${o.name===st.place?"selected":""}>${esc(o.name)}</option>`).join("");
+  $("rad").innerHTML=RADII.map(r=>`<button class="chip" data-r="${r}" aria-pressed="${r===st.radius}">${r} km</button>`).join("");
+  $("settings").classList.add("on");
+}
+$("locBtn").onclick=openSet;
+$("settings").onclick=e=>{if(e.target.id==="settings")$("settings").classList.remove("on")};
+$("setOk").onclick=()=>{$("settings").classList.remove("on");render()};
+$("rad").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.radius=+b.dataset.r;save();
+  $("rad").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()};
+$("ort").onchange=e=>{const o=orte.find(x=>x.name===e.target.value);if(o){Object.assign(st,{lat:o.lat,lng:o.lng,place:o.name});toDay();save();render()}};
+$("gps").onclick=()=>{
+  if(!navigator.geolocation){$("gpsMsg").textContent="Dein Browser gibt keinen Standort her. Bitte Ort wählen.";return}
+  $("gpsMsg").textContent="Suche Standort …";
+  navigator.geolocation.getCurrentPosition(p=>{Object.assign(st,{lat:p.coords.latitude,lng:p.coords.longitude,place:"Mein Standort"});save();
+    $("gpsMsg").textContent="Standort gefunden.";openSet();render()},
+   ()=>{$("gpsMsg").textContent="Standort nicht freigegeben oder hier nicht verfügbar. Bitte Ort wählen."},{timeout:10000,maximumAge:600000});
+};
+fetch("events.json").then(r=>r.json()).then(d=>{D=d;ev=d.events;orte=d.orte;
+  const days=[...new Set(ev.map(e=>e.datum))].sort();
+  if(!days.includes(st.date))st.date=days.includes(today)?today:days[days.length-1];
+  // Einmalig (oder über #gaschurn) direkt mit Silvester in Gaschurn starten
+  if(location.hash==="#gaschurn"||(!location.hash.startsWith("#e=")&&!store.get("seenGaschurn",false))){showGaschurn();store.set("seenGaschurn",true)}
+  if(!fromHash())render()}).catch(()=>{$("stage").innerHTML='<div class="empty"><b>Daten konnten nicht geladen werden.</b></div>'});
+}
+</script></body></html>
