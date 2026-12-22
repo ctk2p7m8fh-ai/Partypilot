@@ -131,8 +131,8 @@ const RADII=[10,20,30,40,50,100,150];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem("pp_"+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("pp_"+k,JSON.stringify(v))}catch{}}};
 let D,ev=[],orte=[];
 let st=Object.assign({lat:49.2335,lng:6.9967,place:"Saarbrücken",radius:30,date:null,cats:[]},store.get("st",{}));
-let fav=new Set(store.get("fav",[])),gone=[],deck=[],tab="swipe";
-const save=()=>{store.set("st",st);store.set("fav",[...fav])};
+let fav=new Set(store.get("fav",[])),gone=store.get("gone",[]),deck=[],tab="swipe";
+const save=()=>{store.set("st",st);store.set("gone",gone);store.set("fav",[...fav])};
 const km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
 const dist=e=>e.geo_lat?km(st.lat,st.lng,e.geo_lat,e.geo_lng):null;
 const wd=d=>new Date(d+"T12:00").toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"numeric"});
@@ -170,7 +170,7 @@ function render(){
   const s=$("stage");
   $("info").textContent=deck.length?`${deck.length} Events im Umkreis von ${st.radius} km`:"";
   if(!deck.length){s.innerHTML=`<div class="empty"><b>Nichts mehr da</b>Vergrößere den Umkreis, wähle andere Kategorien oder einen anderen Tag.<button class="btn" id="wider">Umkreis ändern</button>${gone.length?'<button class="btn sec" id="again">Weggewischte wieder zeigen</button>':""}</div>`;
-    $("wider").onclick=openSet;if($("again"))$("again").onclick=()=>{gone=[];render()};}
+    $("wider").onclick=openSet;if($("again"))$("again").onclick=()=>{gone=[];save();render()};}
   else{s.innerHTML=deck.slice(0,2).reverse().map((x,i,a)=>cardHtml(x,i===a.length-1)).join("");bind(s.lastElementChild)}
   ["no","yes","det"].forEach(id=>$(id).disabled=!deck.length);$("undo").disabled=!gone.length;
 }
