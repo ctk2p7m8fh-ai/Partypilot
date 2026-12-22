@@ -321,7 +321,7 @@ $("gps").onclick=()=>{
     $("gpsMsg").textContent="Standort gefunden.";openSet();render()},
    ()=>{$("gpsMsg").textContent="Standort nicht freigegeben oder hier nicht verfügbar. Bitte Ort wählen."},{timeout:10000,maximumAge:600000});
 };
-fetch("events.json").then(r=>r.json()).then(d=>{D=d;ev=d.events;orte=d.orte;
+fetch("events.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{D=d;ev=d.events;orte=d.orte;
   const days=[...new Set(ev.map(e=>e.datum))].sort();
   if(!days.includes(st.date))st.date=days.includes(today)?today:days[days.length-1];
   // Einmalig (oder über #gaschurn) direkt mit Silvester in Gaschurn starten
@@ -334,4 +334,7 @@ fetch("events.json").then(r=>r.json()).then(d=>{D=d;ev=d.events;orte=d.orte;
 if(!sa||!ios)return;document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");if(!a)return;const u=a.href;if(!/^https?:/.test(u)||u.startsWith(location.origin))return;
 e.preventDefault();let left=false;const h=()=>{left=true};document.addEventListener("visibilitychange",h,{once:true});location.href="x-safari-"+u;
 setTimeout(()=>{document.removeEventListener("visibilitychange",h);if(!left&&!document.hidden)window.open(u,"_blank","noopener")},700)},true)})();
+
+// Beim Zurückkehren in die App frische Daten holen
+document.addEventListener("visibilitychange",()=>{if(document.hidden||!D)return;fetch("events.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{D=d;ev=d.events;orte=d.orte;render()}).catch(()=>{})});
 </script></body></html>
